@@ -547,6 +547,33 @@ Measurement detail, including why the OI identity is exact on only ~55% of marke
 reports round delta-weighted option equivalents; never worse than 2 contracts):
 `cotdata/docs/analysis/2026-08-03-cit-supplemental-measurements.md`.
 
+## The hand-built web pages
+
+The bluemagicai.com pages written as plain HTML, CSS and JS rather than Dash: the watchlist
+(`npf/scripts/watchlist_site/index.html`), the timeline (`npf/docs/npf/market_timeline/dashboard/index.html`,
+wrapped by `scripts/build_timeline_site.py`), and the monitor subdomains. How each one publishes is
+`npf/docs/PUBLISHING.md`.
+
+- **Check the `modern-web-guidance` skill before writing or changing their HTML, CSS or client JS**
+  (installed globally since 2026-12-17, GoogleChrome/modern-web-guidance). Its `legacy-scan` covers
+  only about a fifth of the guidance, so a clean scan is not a clean page: search the guides by topic.
+  The skill runs `npx -y modern-web-guidance@latest` on every call and Snyk flags that (unpinned,
+  E004); do not add the wildcard allowlist its SKILL.md asks for.
+- **Dark only, on purpose.** Every page, the cot-analyzer app included (both of its themes are dark),
+  matches the monitor pages' palette. Do not add a light theme or `prefers-color-scheme` switching.
+- **No `title` attribute for text a reader needs.** Phones and keyboards never show it. Use the
+  house "?" toggletip instead: a `popover="hint"` opened by `popovertarget` (click or tap everywhere)
+  plus `interestfor` (hover where native), anchored with `position-area` inside `@supports`, with
+  `aria-expanded` synced from `toggle` and a `beforetoggle` switch to `auto` for Safari. Watchlist:
+  the Macro backdrop heading. Timeline: `TL_toggletip`, or pass `help` to `TL_menu`, or `data-help`
+  on a select given to `TL_selectMenu`.
+- **Timeline chart tips are touch-safe globally.** One capture-phase block near the top of the page
+  replays a tap as `pointermove` and holds the lift's `pointerleave` until the next tap. A new chart
+  that shows a `.tl-tip` on enter or move and hides it on leave works on a phone with no extra code;
+  do not stop those events from reaching `window`.
+- **Verify in a browser, at 375px as well as desktop**, before merging. Firefox lacks anchor
+  positioning and Safari lacks `popover="hint"`, and neither has been checked on these pages.
+
 ## Naming
 
 The systematized results are never called "CMR"; the model is Positioning Fade (PF) / Raw PF /
